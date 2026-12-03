@@ -41,14 +41,9 @@ from uuid import UUID
 assert not TYPE_CHECKING or sys.platform == "win32"
 
 from typing_extensions import override
-from winrt.windows.devices.bluetooth import (
-    BluetoothAdapter,
-    BluetoothDevice,
-)
+from winrt.windows.devices.bluetooth import BluetoothAdapter, BluetoothDevice
 from winrt.windows.devices.bluetooth.rfcomm import RfcommServiceId
-from winrt.windows.devices.enumeration import (
-    DeviceInformation,
-)
+from winrt.windows.devices.enumeration import DeviceInformation
 from winrt.windows.devices.radios import Radio
 from winrt.windows.foundation import EventRegistrationToken
 
@@ -78,9 +73,7 @@ from aio_rfcomm.backend.windows.devices import (
     read_address,
 )
 from aio_rfcomm.discovery import RfcommDeviceInfo
-from aio_rfcomm.errors import (
-    ConnectionFailedError,
-)
+from aio_rfcomm.errors import ConnectionFailedError
 
 __all__ = ["WindowsBackend"]
 
