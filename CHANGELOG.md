@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-03
+
 ### Fixed
 
 - Windows: `list_known_devices()` listed devices of adapters no longer plugged in.
@@ -54,6 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Initial release.
 
-[Unreleased]: https://github.com/dlech/aio-rfcomm/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/dlech/aio-rfcomm/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/dlech/aio-rfcomm/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/dlech/aio-rfcomm/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/dlech/aio-rfcomm/releases/tag/v1.0.0
