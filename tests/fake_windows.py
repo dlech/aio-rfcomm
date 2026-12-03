@@ -31,6 +31,7 @@ assert not TYPE_CHECKING or sys.platform == "win32"
 import pytest
 from typing_extensions import override
 from winrt.system import box_string
+from winrt.system.hresult import E_INVALIDARG
 from winrt.windows.devices.bluetooth import (
     BluetoothCacheMode,
     BluetoothConnectionStatus,
@@ -53,6 +54,7 @@ WSAETIMEDOUT = 10060
 
 _ADAPTERS = "adapters"
 _PAIRED = "paired"
+_PRESENT = "System.Devices.Aep.IsPresent:=System.StructuredQueryType.Boolean#True"
 
 
 def _later(call: Callable[[], None]) -> None:
@@ -72,6 +74,21 @@ def winsock_error(code: int) -> OSError:
     ``WSAETIMEDOUT``, as the real one is.
     """
     return OSError(None, f"Winsock error {code}", None, code)
+
+
+def invalid_device_id() -> OSError:
+    """
+    Make the error opening a device by an id WinRT will not take raises.
+
+    Its winerror is E_INVALIDARG, and Python makes the errno from that: EINVAL,
+    measured on Windows 10.0.26300.10075.
+    """
+    return OSError(
+        None,
+        "The provided device ID is not a valid BluetoothDevice object.",
+        None,
+        E_INVALIDARG,
+    )
 
 
 class _Handlers:
@@ -277,6 +294,13 @@ class FakePeer:
         """
         How many connects time out before one gets through, as happens to
         a device that is on.
+        """
+
+        self.present = True
+        """
+        Whether Windows has it under an adapter that is plugged in. A device
+        that is switched off is present. One paired through another adapter,
+        no longer plugged in, is not, yet Windows still lists it as paired.
         """
 
         self.hold: threading.Event | None = None
@@ -493,6 +517,12 @@ class _DeviceStatics:
     async def from_id_async(self, id: str) -> FakeDevice:
         peer = next((p for p in self._world.peers.values() if p.id == id), None)
 
+        if peer is not None and not peer.present:
+            # Measured on Windows 10.0.26300.10075: a device paired through
+            # another adapter, now unplugged, is still listed as paired, and
+            # opening it fails with E_INVALIDARG.
+            raise invalid_device_id()
+
         if peer is None:
             # Measured on Windows 10.0.26200.9711: never None. An unknown
             # address still gives a device, and a malformed id fails.
@@ -500,9 +530,7 @@ class _DeviceStatics:
             digits = id.removeprefix(prefix)
 
             if not id.startswith(prefix) or len(digits) != 12:
-                raise OSError(
-                    22, "The provided device ID is not a valid BluetoothDevice object."
-                )
+                raise invalid_device_id()
 
             return await self.from_bluetooth_address_async(int(digits, 16))
 
@@ -538,7 +566,7 @@ class _InformationStatics:
     async def find_all_async_aqs_filter_and_additional_properties(
         self, selector: str, properties: Iterable[str]
     ) -> list[FakeInformation]:
-        assert selector == _PAIRED
+        assert selector == f"{_PAIRED} AND {_PRESENT}"
         assert list(properties) == [ADDRESS_PROPERTY]
         return [
             FakeInformation(
@@ -550,7 +578,7 @@ class _InformationStatics:
                 else {},
             )
             for p in self._world.peers.values()
-            if p.paired
+            if p.paired and p.present
         ]
 
     def create_watcher_aqs_filter(self, selector: str) -> FakeWatcher:

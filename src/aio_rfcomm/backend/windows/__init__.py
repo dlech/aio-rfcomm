@@ -83,6 +83,14 @@ logger = logging.getLogger(__name__)
 # How many peers may be waiting to be accepted before Windows refuses them.
 _BACKLOG = 4
 
+# Only the paired devices Windows has under an adapter that is plugged in.
+# Measured on Windows 10.0.26300.10075: a device paired through an adapter
+# that is no longer plugged in is still listed as paired, and opening it fails
+# with E_INVALIDARG. Such a device is not present, while one that is switched
+# off is present all the same, despite the documentation's "live and
+# discovered".
+_PRESENT = "System.Devices.Aep.IsPresent:=System.StructuredQueryType.Boolean#True"
+
 
 def _each(service: UUID | Collection[UUID] | None) -> list[UUID]:
     """
@@ -180,7 +188,8 @@ class WindowsBluetooth(BackendBluetooth):
         found: list[RfcommDeviceInfo] = []
         for info in (
             await DeviceInformation.find_all_async_aqs_filter_and_additional_properties(
-                BluetoothDevice.get_device_selector_from_pairing_state(True),
+                f"{BluetoothDevice.get_device_selector_from_pairing_state(True)} "
+                f"AND {_PRESENT}",
                 [ADDRESS_PROPERTY],
             )
         ):

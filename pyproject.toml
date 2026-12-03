@@ -33,6 +33,7 @@ dependencies = [
     # rather than bare D-Bus signature strings.
     "dbus-fast>=4 ; sys_platform == 'linux'",
     "rubicon-objc>=0.5.3 ; sys_platform == 'darwin'",
+    "winrt-runtime>=3.2.1 ; sys_platform == 'win32'",
     "winrt-windows-devices-bluetooth>=3.2.1 ; sys_platform == 'win32'",
     "winrt-windows-devices-bluetooth-rfcomm>=3.2.1 ; sys_platform == 'win32'",
     "winrt-windows-devices-enumeration>=3.2.1 ; sys_platform == 'win32'",

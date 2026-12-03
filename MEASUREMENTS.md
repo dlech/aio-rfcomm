@@ -52,6 +52,18 @@ since claims in the code refer to it.
 - Python 3.11.9, arm64.
 - Peer: the Linux machine above, on BlueZ package 5.85-4ubuntu0.4.
 
+## Windows 10.0.26300.10075
+
+- Windows 11 Pro 26H2, a different machine from the two above. The registry
+  still names it Windows 10.
+- bthport.sys, bthenum.sys, bthusb.sys and bthserv.dll 10.0.26100.10068.
+- rfcomm.sys, BluetoothApis.dll and Windows.Devices.Bluetooth.dll
+  10.0.26100.9818.
+- Adapter: TP-Link Bluetooth USB Adapter, USB VID 2357 PID 0604.
+- Python 3.11.15, AMD64.
+- Peers: a LEGO MINDSTORMS EV3 paired through that adapter, and a LEGO NXT
+  paired through another adapter, no longer plugged in.
+
 ## GitHub's macOS runners
 
 - Measured on 2026-10-18 with the macos-15 image 20260907.0337 (macOS 15.7.9,

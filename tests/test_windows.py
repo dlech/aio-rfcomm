@@ -478,6 +478,19 @@ async def test_filtering_finds_the_address_on_the_device_if_not_listed(
     assert listed.address == FREYR
 
 
+@pytest.mark.parametrize("service", [None, SERVICE])
+async def test_listing_leaves_out_a_device_of_an_adapter_not_plugged_in(
+    windows: Bluetooth, machine: FakeWindows, freyr: FakePeer, service: uuid.UUID | None
+) -> None:
+    stale = machine.add_peer("00:16:53:0D:5E:AF", "nxt", paired=True)
+    stale.present = False
+    freyr.publish(SERVICE, 21)
+    freyr.stored = dict(freyr.records)
+
+    (listed,) = await windows.list_known_devices(service=service)
+    assert listed.address == FREYR
+
+
 # -- opening ---------------------------------------------------------------
 
 
